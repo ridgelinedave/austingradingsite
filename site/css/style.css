@@ -544,3 +544,68 @@ main:focus{outline:none}
 .coverage-caption{color:var(--muted);font-size:.9rem;text-align:center;margin-top:1rem}
 .coverage-caption a{color:var(--accent);font-weight:600}
 .coverage-caption a:hover{color:var(--accent-hover)}
+
+/* ---------- 35. Estimate form (shared across pages) ---------- */
+.estimate{border-top:3px solid var(--accent)}
+#estimate{scroll-margin-top:var(--nav-h)}
+#estimate:focus,.form-success:focus{outline:none}
+.estimate-intro{margin-bottom:1.25rem}
+@media (max-width:560px){.form-row{row-gap:0}}
+.form-note{color:var(--muted);font-size:.9rem;margin-bottom:1rem}
+.form-field input,.form-field select,.form-field textarea{font-size:max(16px,1rem);min-height:48px;border-color:#8A8580}
+.form-field input:focus-visible,.form-field select:focus-visible,.form-field textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* company name shows only for commercial jobs; :has() covers visitors with JS off */
+.company-field{display:none}
+.company-field.show{display:block}
+.estimate-form:has(option:nth-of-type(7):checked) .company-field{display:block}
+.estimate-form button[disabled]{opacity:.6;cursor:progress}
+.form-error a,.form-success a{text-decoration:underline}
+
+/* ---------- 36. Hero phone layout + commercial link ---------- */
+.hero-inner{width:100%}
+.hero-alt{margin-top:1.25rem}
+.hero-alt a{display:inline-block;padding:.6rem 0;color:#fff;text-decoration:underline;text-underline-offset:4px}
+.hero-alt a:hover{color:var(--accent)}
+@media (max-width:640px){
+  .hero-inner{padding-block:2.5rem}
+  .hero-actions .btn{width:100%;justify-content:center}
+}
+
+/* ---------- 37. Job cards with photos ---------- */
+.job-card{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.job-card img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.job-body{padding:1.5rem;display:flex;flex-direction:column;flex:1}
+.job-body p{flex:1}
+.job-card .card-link,.job-more li a{min-height:44px}
+.job-more ul{margin-top:.5rem}
+.job-more li a{display:flex;align-items:center;color:var(--accent);font-weight:600;border-bottom:1px solid #4a5056}
+.job-more li:last-child a{border-bottom:none}
+.job-more li a:hover{color:#fff}
+.plain-list{list-style:disc;padding-left:1.25rem;margin-top:.75rem}
+.section-surface .quote-card{background:var(--base)}
+.quotes-2{grid-template-columns:repeat(2,1fr)}
+@media (max-width:860px){.quotes-2{grid-template-columns:1fr}}
+@media (min-width:901px){
+  .job-five{grid-template-columns:repeat(6,1fr)}
+  .job-five>*{grid-column:span 2}
+  .job-five>:nth-child(4){grid-column:2/span 2}
+}
+.btn-dark-outline{border:2px solid var(--text-dark);color:var(--text-dark);padding:.78rem 1.5rem}
+.btn-dark-outline:hover{background:var(--text-dark);color:#fff}
+
+/* ---------- 38. Nav: menu button to the edge, six links on small desktops ---------- */
+@media (max-width:860px){.nav-toggle{margin-left:auto;min-width:44px;min-height:44px}.nav-links:not(.open){visibility:hidden}.nav-cta:not(:has(a:not(.btn-quote-desktop))){display:none}}
+@media (min-width:861px) and (max-width:1140px){
+  .nav-links{gap:1rem}
+  .nav-links a{font-size:.78rem;letter-spacing:.02em}
+  .nav-cta .btn{padding:.7rem 1rem;font-size:.82rem}
+}
+
+.card .card-link,.job-more li a{color:#F2994A}
+.section-light :focus-visible{outline-color:var(--text-dark)}
+
+/* ---------- 39. JavaScript off ---------- */
+@media (scripting:none){
+  .reveal{opacity:1;transform:none}
+  .nav-toggle{display:none}
+}

@@ -63,6 +63,7 @@
   }
 
   /* ---- 3. Smooth scroll for in-page anchors ---- */
+  var scrollMode = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
   document.querySelectorAll('a[href^="#"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       var id = a.getAttribute('href');
@@ -70,7 +71,9 @@
       var target = document.querySelector(id);
       if (!target) return;
       e.preventDefault();
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target.scrollIntoView({ behavior: scrollMode, block: 'start' });
+      // move keyboard focus too, so the next Tab lands inside the target
+      if (target.hasAttribute('tabindex')) target.focus({ preventScroll: true });
       history.replaceState(null, '', id);
     });
   });
@@ -91,50 +94,85 @@
     reveals.forEach(function (el) { el.classList.add('visible'); });
   }
 
-  /* ---- 5. Contact form: Web3Forms submit, success state w/o reload ---- */
-  // Target the visible form by its unique id.
-  var form = document.getElementById('quote-form');
+  /* ---- 5. Estimate form: Web3Forms submit, success state w/o reload ---- */
+  // Success shows, and the lead is counted, only when Web3Forms answers success:true.
+  var form = document.querySelector('.estimate-form');
   if (form) {
+    var COMMERCIAL = 'Commercial or public project';
+    var SEND_TIMEOUT_MS = 20000;
     var success = document.querySelector('.form-success');
     var errBox = form.querySelector('.form-error');
+    var button = form.querySelector('button[type="submit"]');
+    var buttonText = button.textContent;
+    var jobType = form.elements.type_of_work;
+    var companyField = form.querySelector('.company-field');
+    var sending = false;
+
+    var syncCompany = function () {
+      companyField.classList.toggle('show', jobType.value === COMMERCIAL);
+    };
+    jobType.addEventListener('change', syncCompany);
+    window.addEventListener('pageshow', syncCompany);
+    syncCompany();
+
+    var showError = function () {
+      sending = false;
+      button.disabled = false;
+      button.textContent = buttonText;
+      errBox.classList.add('show');
+      button.focus({ preventScroll: true });
+    };
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (errBox) errBox.classList.remove('show');
+      if (sending) return;
+      errBox.classList.remove('show');
 
       var data = new FormData(form);
-      // honeypot: if the bot-field is filled, treat as spam — no send, no lead event.
-      var hpFilled = (data.get('bot-field') || '').toString().trim().length > 0;
-      if (hpFilled) {
-        form.style.display = 'none';
-        if (success) success.classList.add('show');
+      // Honeypots: nothing is sent, so never claim success. A real person whose
+      // browser filled the hidden field still gets the phone number.
+      if ((data.get('bot-field') || '').toString().trim() || data.get('botcheck')) {
+        showError();
         return;
       }
-      // Web3Forms accepts a JSON body carrying access_key + all fields.
+
+      // Leave out blank optional fields, and company unless the job is commercial.
       var payload = {};
-      data.forEach(function (v, k) { payload[k] = v; });
+      data.forEach(function (v, k) {
+        if (k === 'bot-field' || k === 'redirect' || !String(v).trim()) return;
+        if (k === 'company' && jobType.value !== COMMERCIAL) return;
+        payload[k] = v;
+      });
+
+      sending = true;
+      button.disabled = true;
+      button.textContent = 'Sending...';
+
+      var aborter = 'AbortController' in window ? new AbortController() : null;
+      var timer = aborter && setTimeout(function () { aborter.abort(); }, SEND_TIMEOUT_MS);
 
       fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: aborter ? aborter.signal : undefined
       })
         .then(function (res) {
-          if (!res.ok) throw new Error('Network response was not ok');
-          form.style.display = 'none';
-          if (success) success.classList.add('show');
-          if (success) success.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          // conversion: real success only (validation already passed; skip honeypot hits)
-          if (!hpFilled) gaEvent('generate_lead', { form: 'contact' });
+          return res.json().then(function (body) {
+            if (!res.ok || !body || body.success !== true) throw new Error('Not confirmed');
+          });
         })
-        .catch(function () {
-          if (errBox) {
-            errBox.classList.add('show');
-          } else {
-            // last-ditch fallback so a lead is never lost
-            window.location.href =
-              'mailto:matthew@aglmnc.com?subject=Quote%20Request%20(site%20fallback)';
-          }
+        .then(function () {
+          clearTimeout(timer);
+          form.style.display = 'none';
+          success.classList.add('show');
+          success.scrollIntoView({ behavior: scrollMode, block: 'center' });
+          success.focus({ preventScroll: true });
+          // Page and job type only. Never send contact details or message text to GA4.
+          gaEvent('generate_lead', { page: payload.page, job_type: payload.type_of_work });
+        }, function () {
+          clearTimeout(timer);
+          showError();
         });
     });
   }
@@ -156,7 +194,5 @@
       gaEvent('email_click', { location: pageSlug });
     }
   });
-  // No-JS path lands on thank-you.html via the Netlify POST redirect; count the lead there
-  // (mutually exclusive with the AJAX success branch, which stays on the contact page).
-  if (pageSlug === 'thank-you') gaEvent('generate_lead', { form: 'contact' });
+  // /thank-you never counts a lead: anyone can open or refresh that page.
 })();

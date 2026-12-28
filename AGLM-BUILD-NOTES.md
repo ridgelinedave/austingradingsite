@@ -1,5 +1,64 @@
 # AGLM Build Notes
 
+## 2026-12-28: Residential lead round (branch `residential-leads`, not on `main`)
+
+Facts from David, 2026-12-28. Residential jobs are driveways, septic, house pads, drainage and land
+clearing. Counties are Yancey, Mitchell, Avery, Buncombe, Madison and Ashe. No minimum job size was
+given, so none is stated. Septic certification is not confirmed.
+
+### ui-ux-pro-max: invoked before any site edit
+It shaped the form: visible labels, phone and email keyboards, a short required set, company name
+shown only when needed, errors announced with `role="alert"`, and a disabled button while sending.
+`search.py` is missing from the skill's own folder but runs from
+`.../ui-ux-pro-max/2.5.0/src/ui-ux-pro-max/scripts/` with `PYTHONIOENCODING=utf-8`.
+
+### What changed
+- **Form:** the same estimate form is on the homepage, six service pages, /contact and /residential.
+  Only the hidden `page` value, the subject line and the preselected job differ. Keep the copies in sync.
+- **Sending:** `js/script.js` shows success only when Web3Forms answers `success: true`. Honeypot hits,
+  timeouts (20 seconds) and every other answer show the error with the phone number.
+- **Tracking:** `generate_lead` fires once per confirmed send with `page` and `job_type`, and carries no
+  contact details. The /thank-you page no longer counts a lead, so sends with JavaScript off reach the
+  inbox but do not show in GA4.
+- **Homepage:** homeowner services come first, then the form, then a short commercial section with
+  /commercial and the capability PDF. The HomeAdvisor block and old tagline are gone.
+- **/residential:** new page, added to nav, footer, sitemap and internal links.
+- **Service pages:** problem first, then the work. Licence and NCDOT facts moved lower. FAQs left as they were.
+- **Photos:** new `*-card.webp` files are 720x540 crops of job photos already on the site. Viewed on
+  the page at phone and desktop size, visual check passed.
+
+### Google reviews, checked on the live Google listing 2026-12-28
+Both were live, 5 stars, and match word for word: Randi Price (septic and grading) and Sydney Turner
+(pipe burst). The listing showed 5.0, now used on /about in place of the HomeAdvisor rating.
+
+### COMPLIANCE-REPORT
+| Item | Result |
+|---|---|
+| Automated checks, Chromium at 8 widths from 320 to 1366 | Pass, 2,298 checks, 0 failures |
+| Automated checks, WebKit (iPhone engine) at 390 and 1366 | Pass, 1997 checks, 0 failures |
+| Failed sends mocked on all 9 forms: offline, 500, 429, 200 without success, 200 not JSON | Pass |
+| JavaScript off, keyboard, skip to form, phone menu | Pass (WebKit tab order not asserted) |
+| Links, anchors, images, JSON-LD, duplicate ids, gtag hash against `_headers` | Pass |
+| Em dashes, placeholders, HomeAdvisor, aggregateRating, street address, licence limit | None found |
+| Independent cold review of code, security and copy | No blocking bugs. Findings introduced here fixed |
+| Firefox | Not tested, not installed |
+| Real iPhone | Not tested |
+| Real submission to matthew@ and dave@, and GA4 receipt | Not done. David sends one after launch |
+
+Hero visual impact, for David to judge: 4 of 5 suggested.
+
+Tests live in `tests/`, outside the served folder. Run `python tests/test_site.py chromium webkit`.
+Web3Forms is always mocked. `python tests/serve.py` gives a local copy with the real headers.
+
+### Open for David and Matthew
+- Septic certification level and number.
+- Septic repairs: the FAQ line from before this round is still on the septic page.
+- Photos labelled as drainage on /drainage, /projects and two town pages look like septic drain
+  field chambers (`pipe1`, `pipe8`, `aglm-drain-trench`, `aglm-drain-pasture`). They were there before
+  this round. Not used in the new drainage cards.
+
+---
+
 ## 2026-07-03 — Location pages (AGLM-LOCATION-PAGES-SPEC) + on-site local-SEO residuals
 
 ### What shipped
