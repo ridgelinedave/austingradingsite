@@ -1,6 +1,12 @@
 # AGLM Build Notes
 
-## 2026-12-28: Residential lead round (branch `residential-leads`, not on `main`)
+## 2026-12-28: Residential lead round (live on `main`, commit `f90c0fd`)
+
+**Launched 2026-12-28 after David approved the preview.** Checked on www.aglmnc.com at 390px in Chromium
+and WebKit with Web3Forms mocked: all nine forms sent once, fired one `generate_lead`, and showed the
+error on a failed send. Every sitemap page and the capability PDF load. Still open: David's one real test
+lead (matthew@, dave@ and GA4). The CSP blocks Cloudflare's own Web Analytics beacon on the live domain.
+`_headers` was not changed in this round. GA4 is separate and allowed.
 
 Facts from David, 2026-12-28. Residential jobs are driveways, septic, house pads, drainage and land
 clearing. Counties are Yancey, Mitchell, Avery, Buncombe, Madison and Ashe. No minimum job size was
