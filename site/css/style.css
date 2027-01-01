@@ -583,8 +583,7 @@ main:focus{outline:none}
 .job-more li a:hover{color:#fff}
 .plain-list{list-style:disc;padding-left:1.25rem;margin-top:.75rem}
 .section-surface .quote-card{background:var(--base)}
-.quotes-2{grid-template-columns:repeat(2,1fr)}
-@media (max-width:860px){.quotes-2{grid-template-columns:1fr}}
+.quotes-1{grid-template-columns:1fr;max-width:720px;margin-left:auto;margin-right:auto}
 @media (min-width:901px){
   .job-five{grid-template-columns:repeat(6,1fr)}
   .job-five>*{grid-column:span 2}
